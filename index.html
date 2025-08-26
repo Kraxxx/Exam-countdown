@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Exam Countdown Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg1:#0f2027;
+    --bg2:#203a43;
+    --bg3:#2c5364;
+    --glass: rgba(255,255,255,0.08);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --accent:#3b82f6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    color: var(--text);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  header{
+    padding: 32px 16px;
+    text-align:center;
+    background: linear-gradient(90deg,#4f46e5,#3b82f6,#06b6d4);
+    background-size: 200% 200%;
+    animation: gradientMove 8s ease infinite;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 6px 14px rgba(0,0,0,.4);
+  }
+  @keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+  h1{
+    font-size:2rem; font-weight:800; text-shadow:0 2px 10px rgba(0,0,0,0.3);
+  }
+  .sub{
+    margin-top:8px; font-size:.9rem; color:#e0f2fe;
+  }
+  main{
+    max-width:1200px;
+    margin:28px auto;
+    padding:0 16px;
+    flex:1;
+  }
+  .note{
+    font-size:.85rem; color:var(--muted);
+    margin-bottom:18px; text-align:center;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:20px;
+    animation: fadeIn 1s ease forwards;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .card{
+    background: var(--glass);
+    border-radius:18px;
+    padding:20px;
+    backdrop-filter: blur(12px);
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow:0 10px 25px rgba(0,0,0,0.35);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    top:-50%; left:-50%;
+    width:200%; height:200%;
+    background:conic-gradient(from 90deg,#4f46e5,#3b82f6,#06b6d4,#f472b6,#4f46e5);
+    animation: spin 6s linear infinite;
+    opacity:0.1;
+    z-index:0;
+  }
+  @keyframes spin{
+    0%{transform:rotate(0);}
+    100%{transform:rotate(360deg);}
+  }
+  .card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.45);
+  }
+  .title{
+    font-size:1.25rem; font-weight:700; margin-bottom:6px; position:relative; z-index:1;
+  }
+  .date{ font-size:.85rem; color:var(--muted); margin-bottom:12px; position:relative; z-index:1; }
+  .badges{ display:flex; gap:8px; margin-bottom:10px; position:relative; z-index:1; }
+  .badge{
+    font-size:.75rem; padding:5px 10px;
+    border-radius:999px; font-weight:600;
+    background:rgba(255,255,255,.08);
+    color:var(--accent);
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .expired{ color:#f87171; }
+  .timer{
+    display:flex; justify-content:space-between; gap:10px; margin-top:8px; position:relative; z-index:1;
+  }
+  .box{
+    flex:1;
+    background:rgba(255,255,255,0.06);
+    border-radius:10px;
+    padding:12px;
+    text-align:center;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .num{
+    font-size:26px; font-weight:800;
+    animation: pulse 1s infinite alternate;
+  }
+  @keyframes pulse{
+    from{transform:scale(1);}
+    to{transform:scale(1.08);}
+  }
+  .label{
+    font-size:.7rem; color:var(--muted); margin-top:4px; letter-spacing:.8px;
+  }
+  .passed{
+    text-align:center; font-size:1rem; color:#f87171; font-weight:700; padding:14px 0;
+  }
+  footer{
+    text-align:center; font-size:.8rem; color:var(--muted); padding:20px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><i class="fas fa-clock"></i> Exam Countdown Dashboard</h1>
+  <div class="sub">Stay on track with your upcoming exams!</div>
+</header>
+<main>
+  <p class="note">Tip: Bookmark this page. Live countdowns update every second.</p>
+  <section class="grid" id="cards"></section>
+</main>
+<footer>Made with ❤️ to help you succeed!</footer>
+
+<script>
+const exams = [
+  { name: "OICL ASSISTANT", when: "2025-09-07T10:00:00+05:30" },
+  { name: "SBI PO MAINS", when: "2025-09-13T10:00:00+05:30" },
+  { name: "SBI CLERK PRE", when: "2025-09-21T10:00:00+05:30" },
+  { name: "LIC AAO PRE", when: "2025-10-03T10:00:00+05:30" },
+  { name: "IBPS CLERK PRE", when: "2025-10-04T10:00:00+05:30" },
+  { name: "IBPS PO MAINS", when: "2025-10-12T10:00:00+05:30" },
+  { name: "OICL ASSISTANT MAINS", when: "2025-10-28T10:00:00+05:30" },
+  { name: "LIC AAO MAINS", when: "2025-11-08T10:00:00+05:30" },
+  { name: "SBI CLERK MAINS", when: "2025-11-15T10:00:00+05:30" },
+  { name: "IBPS RRB PO PRE", when: "2025-11-22T10:00:00+05:30" },
+  { name: "IBPS CLERK MAINS", when: "2025-11-29T10:00:00+05:30" },
+  { name: "IBPS RRB CLERK PRE", when: "2025-12-06T10:00:00+05:30" },
+  { name: "IBPS RRB PO MAINS", when: "2025-12-28T10:00:00+05:30" },
+  { name: "IBPS RRB CLERK MAINS", when: "2026-02-01T10:00:00+05:30" }
+].sort((a,b)=> new Date(a.when) - new Date(b.when));
+
+const fmtDate = (isoStr) => {
+  const d = new Date(isoStr);
+  const opts = { weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' };
+  return d.toLocaleString(undefined, opts);
+}
+
+const cardsEl = document.getElementById('cards');
+
+function makeCard(exam, idx){
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="title">${exam.name}</div>
+    <div class="date">${fmtDate(exam.when)}</div>
+    <div class="badges"><span class="badge upcoming">Upcoming</span></div>
+    <div class="timer" id="t-${idx}">
+      <div class="box"><div class="num">--</div><div class="label">DAYS</div></div>
+      <div class="box"><div class="num">--</div><div class="label">HRS</div></div>
+      <div class="box"><div class="num">--</div><div class="label">MIN</div></div>
+      <div class="box"><div class="num">--</div><div class="label">SEC</div></div>
+    </div>
+  `;
+  cardsEl.appendChild(card);
+  return card;
+}
+
+exams.forEach((exam, i)=>{
+  const card = makeCard(exam, i);
+  const timerEl = card.querySelector('#t-'+i);
+  const badgeEl = card.querySelector('.badge');
+
+  function tick(){
+    const now = new Date().getTime();
+    const target = new Date(exam.when).getTime();
+    const diff = target - now;
+
+    if(diff <= 0){
+      timerEl.innerHTML = '<div class="passed">Exam Date Passed</div>';
+      badgeEl.textContent = 'Expired'; 
+      badgeEl.classList.remove('upcoming'); 
+      badgeEl.classList.add('expired');
+      return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const secs = Math.floor((diff % (1000*60)) / 1000);
+
+    const parts = [days, hours, mins, secs].map(n => String(n).padStart(2,'0'));
+    timerEl.querySelectorAll('.num')[0].textContent = parts[0];
+    timerEl.querySelectorAll('.num')[1].textContent = parts[1];
+    timerEl.querySelectorAll('.num')[2].textContent = parts[2];
+    timerEl.querySelectorAll('.num')[3].textContent = parts[3];
+  }
+
+  tick();
+  setInterval(tick, 1000);
+});
+</script>
+</body>
+</html>
